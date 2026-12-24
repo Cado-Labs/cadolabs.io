@@ -78,7 +78,11 @@ const getAccessToken = async (env: { GSHEET_CLIENT_EMAIL: string; GSHEET_PRIVATE
       }),
     });
 
-    const json = await res.json() as { access_token?: string };
+    const json = await res.json() as { access_token?: string; error?: string; error_description?: string };
+
+    if (!json.access_token) {
+      console.error(`Google did not issue a token: HTTP ${res.status}`, json.error, json.error_description);
+    }
 
     return json.access_token;
   } catch (error) {
