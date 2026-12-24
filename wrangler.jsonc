@@ -1,0 +1,29 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "cadolabs-io",
+  "main": "./server.ts",
+  "compatibility_date": "2026-03-25",
+  "assets": {
+    "directory": "./build/client",
+    // unknown paths go to the React Router handler in "main"
+    "not_found_handling": "none"
+  },
+  // no id: wrangler creates the namespace on the first deploy (it holds only a cache)
+  "kv_namespaces": [{ "binding": "KVDATA" }],
+  // variables set in the dashboard are not wiped by a deploy
+  "keep_vars": true,
+  "workers_dev": true,
+  "preview_urls": false,
+  // after the check on workers.dev, move the domain from the Pages project:
+  // "routes": [{ "pattern": "cadolabs.io", "custom_domain": true }],
+  "env": {
+    // deployed by the deploy-stage job, the account comes from the CF_ACCOUNT_ID_STAGE secret
+    "stage": {
+      "name": "cadolabs-io-stage",
+      "workers_dev": true,
+      "preview_urls": true,
+      // bindings are not inherited from the top level
+      "kv_namespaces": [{ "binding": "KVDATA" }]
+    }
+  }
+}

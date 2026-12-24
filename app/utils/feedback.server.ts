@@ -1,4 +1,4 @@
-import getAccessToken from "../../functions/utils/getAccessToken";
+import getAccessToken from "~/utils/getAccessToken.server";
 import type { AppEnv } from "../../types/env";
 
 export async function sendFeedback(env: AppEnv | null, formData: FormData) {

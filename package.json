@@ -8,19 +8,19 @@
     "build": "npm run build:css && cross-env NODE_ENV=production react-router build",
     "dev": "cross-env NODE_ENV=development run-p dev:*",
     "dev:router": "react-router dev",
-    "deploy:dev": "bash deploy.sh stage",
-    "deploy:prod": "bash deploy.sh main",
-    "start": "wrangler pages dev ./build/client",
+    "start": "wrangler dev --port 8788",
     "build:css": "sass ./styles:./app/styles --style=compressed --no-source-map",
-    "dev:css": "npm run build:css && sass --watch ./styles:./app/styles"
+    "dev:css": "npm run build:css && sass --watch ./styles:./app/styles",
+    "typecheck": "tsc",
+    "worker:deploy-stage": "npm run build && wrangler deploy --env stage",
+    "worker:deploy-prod": "npm run build && wrangler deploy --env=\"\""
   },
   "dependencies": {
-    "@react-router/cloudflare": "^7",
-    "sass": "^1.86.0",
     "react": "^18.2.0",
     "react-dom": "^18.2.0",
     "react-router": "^7",
-    "replace": "^1.2.1"
+    "replace": "^1.2.1",
+    "sass": "^1.86.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4",

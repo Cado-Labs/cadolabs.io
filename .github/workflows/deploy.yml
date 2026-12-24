@@ -1,14 +1,15 @@
-name: Deploy to Cloudflare Pages
+name: Deploy to Cloudflare Workers
 
+# Deploys are manual: Actions → this workflow → Run workflow → choose a branch.
+# main goes to production, any other branch goes to the stage
 on:
-  push:
-    branches: [main]
   pull_request:
     branches: [main]
   workflow_dispatch:
 
 jobs:
-  deploy:
+  check:
+    if: github.event_name == 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -19,9 +20,49 @@ jobs:
 
       - run: npm ci
       - run: npm run build
+      - run: npm run typecheck
+      - run: npx wrangler deploy --dry-run --env=""
 
-      - name: Deploy to Cloudflare Pages
-        run: npx wrangler pages deploy ./build/client --project-name=cadolabs-io --branch=${{ github.head_ref || 'main' }} --commit-dirty=true
+  deploy-stage:
+    if: github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy-stage
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      - name: Deploy to the stage
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?CF_API_TOKEN_STAGE is not set}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?CF_ACCOUNT_ID_STAGE is not set}"
+          npm run worker:deploy-stage
+        env:
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID_STAGE }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN_STAGE }}
+
+  deploy-prod:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency: deploy-prod
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - run: npm ci
+
+      - name: Deploy to production
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?CF_API_TOKEN is not set}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?CF_ACCOUNT_ID is not set}"
+          npm run worker:deploy-prod
         env:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}

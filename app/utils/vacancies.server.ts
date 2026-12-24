@@ -1,5 +1,5 @@
-import getAccessToken from "../../functions/utils/getAccessToken";
-import sheetToVacancies from "../../functions/utils/prepareTableData";
+import getAccessToken from "~/utils/getAccessToken.server";
+import sheetToVacancies from "~/utils/prepareTableData.server";
 import type { AppEnv } from "../../types/env";
 import type { VacancyRecord } from "../../types/vacancy";
 
@@ -31,6 +31,12 @@ export async function getVacancies(env: AppEnv | null): Promise<VacancyRecord[]>
       },
     }
   );
+
+  // an error response must not be cached: the site would show no vacancies until the cache expires
+  if (!response.ok) {
+    console.error(`Reading vacancies failed: HTTP ${response.status}`);
+    return [];
+  }
 
   const sheetData = (await response.json()) as { values: string[][] };
 
